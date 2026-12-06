@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Keepr — notes that sync everywhere</title>
+  <meta name="description" content="Keepr is a Google Keep clone built with plain HTML, CSS and JavaScript on Firebase Auth and Firestore." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="preconnect" href="https://www.gstatic.com" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23fbbc04'/><circle cx='32' cy='32' r='13' fill='%23ffffff'/></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Firebase config missing -->
+  <div id="setup" class="setup" hidden>
+    <div class="setup-card">
+      <h1>Almost there</h1>
+      <p>Open <code>js/firebase-config.js</code>, paste your Firebase web config, and reload this page.</p>
+      <p class="muted">Step-by-step instructions are in <code>README.md</code>.</p>
+    </div>
+  </div>
+
+  <!-- Boot loader -->
+  <div id="loader" class="loader" role="status" aria-label="Loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Auth -->
+  <main id="auth-screen" class="auth" hidden>
+    <section class="auth-card">
+      <header class="auth-head">
+        <div class="brand brand-lg"><span class="brand-dot"></span> Keepr</div>
+        <p class="auth-tagline">Notes that sync across every device.</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Authentication mode">
+        <button class="tab is-active" type="button" data-mode="signin" role="tab">Sign in</button>
+        <button class="tab" type="button" data-mode="signup" role="tab">Create account</button>
+      </div>
+
+      <form id="auth-form" class="auth-form" novalidate>
+        <label class="field" id="name-field" hidden>
+          <span>Name</span>
+          <input id="auth-name" type="text" autocomplete="name" placeholder="Your name" maxlength="60" />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="auth-password" type="password" autocomplete="current-password" placeholder="At least 6 characters" required minlength="6" />
+        </label>
+        <p id="auth-error" class="form-error" hidden></p>
+        <button id="auth-submit" class="btn btn-primary btn-block" type="submit">Sign in</button>
+      </form>
+
+      <button id="reset-btn" class="link-btn" type="button">Forgot password?</button>
+
+      <div class="divider"><span>or</span></div>
+
+      <button id="google-btn" class="btn btn-google btn-block" type="button">
+        <span class="g-badge">G</span> Continue with Google
+      </button>
+
+      <p class="auth-note">Your notes live in your own Firebase project and only you can read them.</p>
+    </section>
+  </main>
+
+  <!-- App -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <button id="menu-btn" class="icon-btn only-mobile" type="button" aria-label="Open menu"></button>
+      <div class="brand"><span class="brand-dot"></span> Keepr</div>
+
+      <div class="search">
+        <span class="search-icon" data-icon="search" aria-hidden="true"></span>
+        <input id="search" type="search" placeholder="Search notes" autocomplete="off" aria-label="Search notes" />
+      </div>
+
+      <div class="topbar-actions">
+        <button id="theme-btn" class="icon-btn" type="button" aria-label="Toggle dark mode"></button>
+        <button id="account-btn" class="avatar" type="button" aria-label="Account menu" aria-expanded="false"></button>
+        <div id="account-menu" class="menu" hidden>
+          <div class="menu-head">
+            <strong id="user-name">—</strong>
+            <span id="user-email">—</span>
+          </div>
+          <button id="export-btn" class="menu-item" type="button">Export notes as JSON</button>
+          <button id="signout-btn" class="menu-item" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside id="sidebar" class="sidebar">
+        <nav class="nav" aria-label="Views">
+          <button class="nav-item is-active" type="button" data-view="notes">
+            <span class="nav-icon" data-icon="note" aria-hidden="true"></span> Notes
+          </button>
+          <button class="nav-item" type="button" data-view="archive">
+            <span class="nav-icon" data-icon="archive" aria-hidden="true"></span> Archive
+          </button>
+          <button class="nav-item" type="button" data-view="trash">
+            <span class="nav-icon" data-icon="trash" aria-hidden="true"></span> Trash
+          </button>
+        </nav>
+
+        <div class="labels-block">
+          <p class="labels-title">Labels</p>
+          <div id="labels-list" class="labels-list"></div>
+          <p id="labels-empty" class="labels-empty">Add a label while writing a note.</p>
+        </div>
+      </aside>
+      <div id="scrim" class="scrim" hidden></div>
+
+      <main class="content">
+        <form id="composer" class="composer" autocomplete="off">
+          <input id="composer-title" class="composer-title" type="text" placeholder="Title" maxlength="200" />
+          <textarea id="composer-body" class="composer-body" placeholder="Take a note…" rows="1" maxlength="20000"></textarea>
+          <div id="composer-chips" class="chips"></div>
+          <div class="composer-tools" hidden>
+            <div id="composer-swatches" class="swatches"></div>
+            <input id="composer-label" class="label-input" type="text" placeholder="Add label + Enter" maxlength="30" />
+            <div class="spacer"></div>
+            <button id="composer-close" class="btn btn-ghost" type="button">Close</button>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </div>
+        </form>
+
+        <div class="list-head">
+          <h2 id="view-title">Notes</h2>
+          <span id="view-count" class="count"></span>
+          <div class="spacer"></div>
+          <button id="empty-trash-btn" class="btn btn-danger" type="button" hidden>Empty trash</button>
+        </div>
+
+        <div id="grid" class="grid"></div>
+
+        <div id="empty" class="empty" hidden>
+          <p id="empty-title" class="empty-title"></p>
+          <p id="empty-sub" class="empty-sub"></p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Note editor -->
+  <div id="editor" class="modal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <form id="editor-form" class="modal-card">
+      <input id="editor-title" class="editor-title" type="text" placeholder="Title" maxlength="200" />
+      <textarea id="editor-body" class="editor-body" placeholder="Write something…" rows="8" maxlength="20000"></textarea>
+      <div id="editor-chips" class="chips"></div>
+      <input id="editor-label" class="label-input" type="text" placeholder="Add label + Enter" maxlength="30" />
+      <div class="modal-tools">
+        <div id="editor-swatches" class="swatches"></div>
+        <div class="spacer"></div>
+        <button id="editor-archive" class="icon-btn" type="button" aria-label="Archive note"></button>
+        <button id="editor-delete" class="icon-btn" type="button" aria-label="Move note to trash"></button>
+        <button class="btn btn-primary" type="submit">Done</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

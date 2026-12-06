@@ -1,0 +1,21 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+
+# Vercel
+.vercel
+
+# Firebase CLI
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Node (only if you add tooling later)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Local overrides — keep your own Firebase config out of the repo if you prefer
+js/firebase-config.local.js
