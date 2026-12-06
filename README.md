@@ -1,4 +1,4 @@
-# Keepr — a Google Keep clone
+# Keepr — notes that sync everywhere
 
 A notes app built with **plain HTML, CSS and JavaScript** — no framework, no build step,
 no bundler — with **Firebase Authentication** and **Cloud Firestore** as the backend.
@@ -41,7 +41,7 @@ It deploys to Vercel as a static site in about a minute.
 ## Project structure
 
 ```
-keep-clone/
+keepr/
 ├── index.html                 # All markup: auth screen, app shell, editor modal
 ├── css/
 │   └── styles.css             # Design tokens, light/dark themes, layout
@@ -134,7 +134,7 @@ authorised domain in Firebase Auth, so both email and Google sign-in work out of
 
 Google sign-in only works on domains Firebase trusts. After your first deploy:
 
-1. Copy your Vercel URL, e.g. `https://keep-clone-abc.vercel.app`.
+1. Copy your Vercel URL, e.g. `https://keepr-abc.vercel.app`.
 2. Firebase console → **Authentication → Settings → Authorized domains → Add domain**,
    and add that hostname (no `https://`).
 
@@ -157,6 +157,9 @@ hostname — add the ones you use, or stick to the production domain.
 ---
 
 ## Notes on the design
+
+- **The name.** Keepr, not "Keep clone" — it is its own app. The interaction model is
+  familiar to anyone who has used Google Keep, and that is the only debt it owes.
 
 - **No build step, on purpose.** The whole app is three files served as-is; Vercel just
   serves static assets. Firebase SDK v10 modules load from the gstatic CDN.
