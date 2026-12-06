@@ -31,6 +31,7 @@ It deploys to Vercel as a static site in about a minute.
 
 **Extras**
 - Light and dark themes, remembered in `localStorage`, dark by default when your OS prefers it
+- Sample notes: one click fills an empty account with 7 example notes (different colours and labels)
 - Export every note to a JSON file
 - Responsive: sidebar drawer on mobile, bottom-sheet editor
 - Keyboard shortcuts: `/` focuses search, `n` starts a new note, `Esc` closes the editor

@@ -76,6 +76,57 @@ const COLORS = [
   { key: "gray", name: "Gray" },
 ];
 
+const SAMPLE_NOTES = [
+  {
+    title: "Welcome to Keepr",
+    body:
+      "Tap any note to open the full editor. Everything you write syncs to every device you sign in on, the moment you type it.\n\nThings to try:\n- Pin a note to keep it at the top\n- Pick a colour from the swatch row\n- Add a label, then filter by it in the sidebar\n- Press / to search, or n for a new note",
+    color: "yellow",
+    labels: [],
+    pinned: true,
+  },
+  {
+    title: "Groceries this week",
+    body: "- Atta, 5 kg\n- Toor dal, 1 kg\n- Curd, 500 g\n- Tomatoes, 1 kg\n- Filter coffee powder",
+    color: "green",
+    labels: ["home"],
+  },
+  {
+    title: "Masala chai, the right way",
+    body:
+      "Boil 1 cup water with 2 tsp tea, 3 crushed cardamom pods and a small piece of ginger for 2 minutes. Add 1 cup milk and 2 tsp sugar, bring to a boil three times, then strain.",
+    color: "orange",
+    labels: ["home"],
+  },
+  {
+    title: "Weekend plan",
+    body:
+      "Saturday: Cubbon Park early morning, then the bookshop on Church Street.\nSunday: finish the side project, call home, cook something new.",
+    color: "pink",
+    labels: ["personal"],
+  },
+  {
+    title: "Reading list",
+    body: "- The White Tiger\n- Thinking, Fast and Slow\n- The Remains of the Day\n- Project Hail Mary",
+    color: "purple",
+    labels: ["personal"],
+  },
+  {
+    title: "Interview prep - notes to self",
+    body:
+      "Explain one project end to end: the problem, the trade-off you picked, what broke, what you would do differently.\nNumbers beat adjectives. Two sentences per answer, then stop.",
+    color: "blue",
+    labels: ["work"],
+  },
+  {
+    title: "Ideas for the next build",
+    body:
+      "- A CLI that turns a folder of notes into a static site\n- Habit tracker with streaks, no account needed\n- Offline-first recipe box for the family",
+    color: "teal",
+    labels: ["ideas"],
+  },
+];
+
 const VIEWS = {
   notes: { title: "Notes", empty: "No notes yet", sub: "Write your first note in the box above." },
   archive: { title: "Archive", empty: "Nothing archived", sub: "Notes you archive land here, out of the way." },
@@ -375,6 +426,10 @@ function renderGrid() {
     }
   }
 
+  const canSeed =
+    isEmpty && state.view === "notes" && !state.search && !state.label && state.notes.length === 0;
+  $("#seed-btn").hidden = !canSeed;
+
   const trashCount = state.notes.filter((n) => n.trashed).length;
   $("#empty-trash-btn").hidden = !(state.view === "trash" && trashCount > 0);
 }
@@ -498,6 +553,40 @@ async function emptyTrash() {
   } catch (error) {
     console.error(error);
     toast(`Could not empty trash: ${error.message}`);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Sample notes
+ * ------------------------------------------------------------------ */
+async function seedNotes() {
+  const btn = $("#seed-btn");
+  btn.disabled = true;
+  try {
+    const notesRef = collection(db, "users", state.user.uid, "notes");
+    const batch = writeBatch(db);
+
+    SAMPLE_NOTES.forEach((sample) => {
+      batch.set(doc(notesRef), {
+        title: sample.title,
+        body: sample.body,
+        labels: sample.labels || [],
+        color: sample.color || "default",
+        pinned: Boolean(sample.pinned),
+        archived: false,
+        trashed: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    });
+
+    await batch.commit();
+    toast(`${SAMPLE_NOTES.length} sample notes added`);
+  } catch (error) {
+    console.error(error);
+    toast(`Could not add sample notes: ${error.message}`);
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -860,6 +949,7 @@ function wireChrome() {
   $("#export-btn").addEventListener("click", exportNotes);
   $("#signout-btn").addEventListener("click", handleSignOut);
   $("#empty-trash-btn").addEventListener("click", emptyTrash);
+  $("#seed-btn").addEventListener("click", seedNotes);
 }
 
 function wireAuth() {
