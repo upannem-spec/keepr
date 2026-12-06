@@ -19,12 +19,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_AUTH_DOMAIN",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyA6wmpUiAoDrwqJj1pHxXeU8YLxIFm0vsk",
+  authDomain: "keepr-a59b5.firebaseapp.com",
+  projectId: "keepr-a59b5",
+  storageBucket: "keepr-a59b5.firebasestorage.app",
+  messagingSenderId: "1082326639976",
+  appId: "1:1082326639976:web:d21a07152cbdb181ed62dd",
+  measurementId: "G-Q6NBRN6P33",
 };
 
 /** True once the placeholders above have been replaced. */
